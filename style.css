@@ -161,11 +161,3 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
     background-color: #587A65;
     color: #FFFEFA;
 }
-.main-nav a[href="index.html"] {
-    color: #FFFFFF;
-}
-.main-nav a:first-child,
-.main-nav a:first-child:visited,
-.main-nav a:first-child:hover {
-    color: #FFFFFF !important;
-}

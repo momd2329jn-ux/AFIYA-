@@ -237,7 +237,7 @@ backToTypes.addEventListener("click", () => {
 
 
 // التحقق من بيانات التسجيل
-registerForm.addEventListener("submit", function(event) {
+registerForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
@@ -249,18 +249,16 @@ registerForm.addEventListener("submit", function(event) {
     const phone = registerForm.elements.phone.value.trim();
 
     if (!/^07\d{9}$/.test(phone)) {
-        showMessage("يرجى إدخال رقم هاتف عراقي يبدأ بـ 07 ويتكون من 11 رقماً.", "error");
+        showMessage("يرجى إدخال رقم هاتف عراقي صحيح.", "error");
         return;
     }
 
-    // التحقق من كلمة المرور للحسابات المهنية فقط
     if (selectedType !== "patient") {
-
         const password = registerForm.elements.password.value;
         const confirmPassword = registerForm.elements.confirmPassword.value;
 
         if (password.length < 8) {
-            showMessage("كلمة المرور يجب أن تتكون من 8 أحرف أو أرقام على الأقل.", "error");
+            showMessage("كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.", "error");
             return;
         }
 
@@ -270,19 +268,36 @@ registerForm.addEventListener("submit", function(event) {
         }
     }
 
-    if (selectedType === "patient") {
+    const formData = new FormData(registerForm);
+    formData.append("accountType", selectedType);
 
-        showMessage(
-            "تم التحقق من البيانات. واجهة التسجيل جاهزة، لكن إنشاء الحساب الفعلي يحتاج ربط الخادم وقاعدة البيانات.",
-            "info"
-        );
+    const submitButton = registerForm.querySelector('button[type="submit"]');
 
-    } else {
+    submitButton.disabled = true;
+    submitButton.textContent = "جارٍ إرسال البيانات...";
 
-        showMessage(
-            "تم التحقق من البيانات. هذا طلب تسجيل مهني تجريبي، وسيحتاج ربط الخادم حتى يصل إلى المدير للمراجعة والموافقة.",
-            "info"
-        );
+    try {
+        const response = await fetch("http://localhost:3000/api/register", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            showMessage(result.message, "error");
+            return;
+        }
+
+        showMessage(result.message, "info");
+        registerForm.reset();
+
+    } catch (error) {
+        showMessage("تعذر الاتصال بالخادم. تأكدي من تشغيل خادم عافية.", "error");
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "إرسال طلب إنشاء الحساب";
     }
 
 });
