@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#28594B">
+
+    <title>حسابي | عافية AFIYA</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .account-page {
+            min-height: 100vh;
+            padding: 45px 20px 70px;
+            background: #f4f8f3;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .account-container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .account-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .account-heading h1 {
+            color: #28594B;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .account-heading p {
+            color: #718078;
+            font-size: 15px;
+        }
+
+        .account-card {
+            background: #ffffff;
+            border: 1px solid #e5ece4;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(40, 89, 75, 0.06);
+            margin-bottom: 22px;
+        }
+
+        .account-profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .account-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: #e8f1e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #28594B;
+            font-size: 32px;
+        }
+
+        .account-profile h2 {
+            color: #28594B;
+            font-size: 21px;
+            margin: 0 0 5px;
+        }
+
+        .account-profile p {
+            color: #829087;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .account-section-title {
+            color: #28594B;
+            font-size: 19px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #edf1eb;
+        }
+
+        .account-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .info-item {
+            background: #f7faf6;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .info-item span {
+            display: block;
+            color: #829087;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            color: #354b40;
+            font-size: 15px;
+        }
+
+        .account-status {
+            display: inline-block;
+            background: #fff5df;
+            color: #99732d;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .account-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .account-actions a,
+        .logout-button {
+            font-family: inherit;
+            text-decoration: none;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 22px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .home-link {
+            color: #28594B;
+            background: #e8f1e8;
+        }
+
+        .logout-button {
+            color: white;
+            background: #28594B;
+        }
+
+        @media (max-width: 600px) {
+            .account-info {
+                grid-template-columns: 1fr;
+            }
+
+            .account-card {
+                padding: 22px 17px;
+            }
+
+            .account-heading h1 {
+                font-size: 26px;
+            }
+
+            .account-profile {
+                gap: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="account-page">
+
+        <div class="account-container">
+
+            <header class="account-heading">
+                <h1>حسابي</h1>
+                <p>مرحباً بك في حسابك على منصة عافية</p>
+            </header>
+
+            <section class="account-card">
+
+                <div class="account-profile">
+
+                    <div class="account-avatar">♙</div>
+
+                    <div>
+                        <h2 id="accountName">اسم المستخدم</h2>
+                        <p id="accountType">نوع الحساب</p>
+                    </div>
+
+                </div>
+
+                <h3 class="account-section-title">
+                    المعلومات الشخصية
+                </h3>
+
+                <div class="account-info">
+
+                    <div class="info-item">
+                        <span>الاسم الكامل</span>
+                        <strong id="profileName">سيظهر هنا</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>رقم الهاتف</span>
+                        <strong id="profilePhone">سيظهر هنا</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>نوع الحساب</span>
+                        <strong id="profileType">سيظهر هنا</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>حالة الحساب</span>
+                        <strong>
+                            <span class="account-status" id="profileStatus">
+                                غير محدد
+                            </span>
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div id="professionalInfo"></div>
+
+                <div class="account-actions">
+
+                    <a href="index.html" class="home-link">
+                        العودة للرئيسية
+                    </a>
+
+                    <button type="button" class="logout-button" id="logoutButton">
+                        تسجيل الخروج
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const token = sessionStorage.getItem("afiyaToken");
+
+    const accountName = document.getElementById("accountName");
+    const accountType = document.getElementById("accountType");
+    const profileName = document.getElementById("profileName");
+    const profilePhone = document.getElementById("profilePhone");
+    const profileType = document.getElementById("profileType");
+    const profileStatus = document.getElementById("profileStatus");
+    const professionalInfo = document.getElementById("professionalInfo");
+    const logoutButton = document.getElementById("logoutButton");
+
+    const accountTypes = {
+        patient: "مريض",
+        nurse: "ممرض",
+        doctor: "طبيب",
+        lab: "مختبر"
+    };
+
+    const statuses = {
+        active: "نشط",
+        pending: "قيد مراجعة الإدارة",
+        approved: "تمت الموافقة"
+    };
+
+    function showMessage(message) {
+        let messageBox = document.getElementById("accountMessage");
+
+        if (!messageBox) {
+            messageBox = document.createElement("p");
+            messageBox.id = "accountMessage";
+            messageBox.style.cssText =
+                "text-align:center;color:#a34b42;margin:15px 0;font-size:14px;";
+
+            document.querySelector(".account-heading").appendChild(messageBox);
+        }
+
+        messageBox.textContent = message;
+    }
+
+    function addProfessionalField(title, value) {
+        if (value === null || value === undefined || value === "") {
+            return;
+        }
+
+        const item = document.createElement("div");
+        item.className = "info-item";
+
+        const label = document.createElement("span");
+        label.textContent = title;
+
+        const content = document.createElement("strong");
+        content.textContent = value;
+
+        item.appendChild(label);
+        item.appendChild(content);
+
+        professionalInfo.querySelector(".account-info").appendChild(item);
+    }
+
+    // لا يمكن عرض الحساب بدون جلسة دخول
+    if (!token) {
+        showMessage("لا توجد جلسة دخول. يرجى تسجيل الدخول أولاً.");
+        return;
+    }
+
+    try {
+        const response = await fetch("http://localhost:3000/api/me", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            sessionStorage.removeItem("afiyaToken");
+            showMessage(result.message || "انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.");
+            return;
+        }
+
+        const user = result.user;
+
+        accountName.textContent = user.fullName;
+        accountType.textContent = accountTypes[user.accountType] || user.accountType;
+
+        profileName.textContent = user.fullName;
+        profilePhone.textContent = user.phone;
+        profileType.textContent = accountTypes[user.accountType] || user.accountType;
+        profileStatus.textContent = statuses[user.status] || user.status;
+
+        // عرض معلومات الحسابات المهنية
+        const info = result.professionalInfo;
+
+        if (info) {
+            const sectionTitle = document.createElement("h3");
+            sectionTitle.className = "account-section-title";
+            sectionTitle.textContent = "المعلومات المهنية";
+
+            const infoGrid = document.createElement("div");
+            infoGrid.className = "account-info";
+
+            professionalInfo.appendChild(sectionTitle);
+            professionalInfo.appendChild(infoGrid);
+
+            addProfessionalField("الاختصاص", info.specialty);
+            addProfessionalField("المؤهل العلمي", info.qualification);
+
+            if (info.experience !== null && info.experience !== undefined) {
+                addProfessionalField("سنوات الخبرة", info.experience + " سنة");
+            }
+
+            addProfessionalField("الخدمات", info.services);
+            addProfessionalField("أوقات التوفر", info.availability);
+            addProfessionalField("اسم المختبر", info.labName);
+        }
+
+    } catch (error) {
+        console.error("Account error:", error);
+        showMessage("تعذر الاتصال بخادم عافية. تأكدي من تشغيل الخادم.");
+    }
+
+    // تسجيل الخروج
+    logoutButton.addEventListener("click", async function () {
+
+        logoutButton.disabled = true;
+        logoutButton.textContent = "جارٍ تسجيل الخروج...";
+
+        try {
+            await fetch("http://localhost:3000/api/logout", {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+        } catch (error) {
+            console.error("Logout error:", error);
+        }
+
+        sessionStorage.removeItem("afiyaToken");
+        window.location.href = "index.html";
+    });
+
+});
+</script>
+</body>
+</html>

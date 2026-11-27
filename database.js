@@ -17,6 +17,8 @@ db.exec(`
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP
     );
 `);
+
+// إنشاء جدول الوثائق المهنية
 db.exec(`
     CREATE TABLE IF NOT EXISTS professional_documents (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,6 +29,8 @@ db.exec(`
         FOREIGN KEY (userId) REFERENCES users(id)
     );
 `);
+
+// إنشاء جدول البيانات المهنية
 db.exec(`
     CREATE TABLE IF NOT EXISTS professional_profiles (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,7 +45,12 @@ db.exec(`
         FOREIGN KEY (userId) REFERENCES users(id)
     );
 `);
-const userColumns = db.prepare("PRAGMA table_info(users)").all();
+
+// التأكد من وجود الأعمدة الإضافية
+const userColumns = db.prepare(
+    "PRAGMA table_info(users)"
+).all();
+
 const columnNames = userColumns.map(column => column.name);
 
 if (!columnNames.includes("gender")) {
@@ -51,4 +60,17 @@ if (!columnNames.includes("gender")) {
 if (!columnNames.includes("address")) {
     db.exec("ALTER TABLE users ADD COLUMN address TEXT");
 }
+
+// إنشاء جدول جلسات تسجيل الدخول
+db.exec(`
+    CREATE TABLE IF NOT EXISTS user_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId INTEGER NOT NULL,
+        sessionToken TEXT NOT NULL UNIQUE,
+        expiresAt TEXT NOT NULL,
+        createdAt TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (userId) REFERENCES users(id)
+    );
+`);
+
 module.exports = db;

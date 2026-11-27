@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#28594B">
+    <title>طلب رعاية منزلية | عافية</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .booking-page {
+            max-width: 750px;
+            margin: 45px auto;
+            padding: 25px;
+        }
+
+        .booking-card {
+            background: #fff;
+            border: 1px solid #e5eadf;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 8px 25px rgba(40, 89, 75, 0.08);
+        }
+
+        .booking-card h1 {
+            color: #28594B;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .booking-intro {
+            text-align: center;
+            color: #777;
+            margin-bottom: 28px;
+        }
+
+        .booking-group {
+            margin-bottom: 20px;
+        }
+
+        .booking-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #28594B;
+            font-weight: bold;
+        }
+
+        .booking-group input,
+        .booking-group select,
+        .booking-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d8dfd5;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 15px;
+            box-sizing: border-box;
+            background: #fff;
+        }
+
+        .booking-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .booking-submit {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #28594B;
+            color: white;
+            font-family: inherit;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .booking-submit:hover {
+            background: #1d463a;
+        }
+
+        .booking-note {
+            color: #92743c;
+            background: #fbf8ef;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="booking-page">
+        <section class="booking-card">
+
+            <h1>طلب رعاية منزلية</h1>
+
+            <p class="booking-intro">
+                عافية تهتم براحتك، ونوفر لك الرعاية الصحية في منزلك.
+            </p>
+
+            <p class="booking-note">
+                يرجى إدخال معلومات الطلب بدقة حتى نتمكن من خدمتك.
+            </p>
+
+            <form id="bookingForm">
+
+                <div class="booking-group">
+                    <label for="service">الخدمة المطلوبة</label>
+                    <select id="service" name="service" required>
+                        <option value="">اختار الخدمة</option>
+                        <option>قياس العلامات الحيوية</option>
+                        <option>قياس سكر الدم</option>
+                        <option>قياس ضغط الدم</option>
+                        <option>إعطاء العلاج الموصوف</option>
+                        <option>العناية بالجروح وخياطتها</option>
+                        <option>تغيير ضمادات ما بعد العمليات</option>
+                        <option>متابعة ما بعد المستشفى</option>
+                        <option>رعاية كبار السن</option>
+                        <option>استشارة طبية</option>
+                        <option>سحب عينات من المنزل</option>
+                        <option>التحاليل المختبرية</option>
+                    </select>
+                </div>
+                <div class="booking-group">
+                    <label for="address">عنوان السكن بالتفصيل</label>
+                    <input
+                        type="text"
+                        id="address"
+                        name="address"
+                        placeholder="المحافظة، المنطقة، أقرب نقطة دالة"
+                        required
+                    >
+                </div>
+
+                <div class="booking-group">
+                    <label for="bookingDate">التاريخ المناسب</label>
+                    <input
+                        type="date"
+                        id="bookingDate"
+                        name="bookingDate"
+                        min="2026-11-27"
+                        required
+                    >
+                </div>
+
+                <div class="booking-group">
+                    <label for="bookingTime">الوقت المناسب</label>
+                    <input
+                        type="time"
+                        id="bookingTime"
+                        name="bookingTime"
+                        required
+                    >
+                </div>
+<div class="booking-group">
+    <label for="paymentMethod">طريقة الدفع</label>
+
+    <select id="paymentMethod" name="paymentMethod" required>
+        <option value="">اختار طريقة الدفع</option>
+        <option value="cash">نقداً عند تقديم الخدمة</option>
+        <option value="electronic">دفع إلكتروني (عند توفره)</option>
+    </select>
+</div>
+                <div class="booking-group">
+                    <label for="notes">ملاحظات إضافية (اختياري)</label>
+                    <textarea
+                        id="notes"
+                        name="notes"
+                        placeholder="اكتب أي تفاصيل تساعدنا على تقديم الخدمة..."
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="booking-submit">
+                    إرسال طلب الرعاية
+                </button>
+
+            </form>
+
+        </section>
+    </main>
+<script>
+    const bookingDate = document.getElementById("bookingDate");
+
+    const today = new Date();
+    const localDate = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    bookingDate.min = localDate;
+</script>
+<script>
+    const bookingForm = document.getElementById("bookingForm");
+
+    bookingForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        alert("تم التحقق من بيانات الطلب بنجاح. سيتم تفعيل إرسال الطلب بعد ربط الخادم.");
+    });
+</script>
+</body>
+</html>

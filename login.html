@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#28594B">
     <title>تسجيل الدخول | عافية AFIYA</title>
@@ -159,7 +160,10 @@
                 <h1>أهلًا بعودتك</h1>
                 <p>سجّل الدخول إلى حسابك في عافية.</p>
             </div>
-<div class="login-group">
+
+    <form class="login-form" id="loginForm">
+
+        <div class="login-group">
     <label for="accountType">نوع الحساب</label>
     <select id="accountType" name="accountType" required>
         <option value="">اختاري نوع الحساب</option>
@@ -169,7 +173,6 @@
         <option value="lab">مختبر / محلل</option>
     </select>
 </div>
-            <form class="login-form" id="loginForm">
                 <div class="login-group">
                     <label for="loginPhone">رقم الهاتف</label>
                     <input
@@ -183,7 +186,7 @@
                     >
                 </div>
 
-         <div class="login-group" id="passwordGroup" style="display: flex;">
+         <div class="login-group" id="passwordGroup" style="display: none;">
     <label for="loginPassword">كلمة المرور</label>
     <input
         type="password"
@@ -206,7 +209,7 @@
             </form>
 
             <div class="login-footer">
-                ما عندج حساب؟
+                ما عندك حساب؟
                 <a href="register.html">إنشاء حساب جديد</a>
             </div>
         </section>

@@ -14,7 +14,7 @@ const PORT = 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// السماح بالاتصال من VS Code Live Server أثناء التطوير المحلي
+// السماح بالاتصال من VS Code Live Server
 app.use((req, res, next) => {
     const origin = req.headers.origin;
 
@@ -24,7 +24,10 @@ app.use((req, res, next) => {
     }
 
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Content-Type, Authorization"
+    );
 
     if (req.method === "OPTIONS") {
         return res.sendStatus(204);
@@ -80,12 +83,105 @@ const upload = multer({
     }
 });
 
+// إنشاء جلسة تسجيل دخول
+function createSession(userId) {
+    const sessionToken = crypto.randomBytes(32).toString("hex");
+
+    const expiresAt = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    db.prepare(`
+        INSERT INTO user_sessions (
+            userId,
+            sessionToken,
+            expiresAt
+        )
+        VALUES (?, ?, ?)
+    `).run(userId, sessionToken, expiresAt);
+
+    return sessionToken;
+}
+
+// التحقق من جلسة المستخدم
+function authenticateToken(req, res, next) {
+    const authorization = req.headers.authorization || "";
+
+    if (!authorization.startsWith("Bearer ")) {
+        return res.status(401).json({
+            success: false,
+            message: "يرجى تسجيل الدخول أولاً."
+        });
+    }
+
+    const token = authorization.slice(7).trim();
+
+    if (!token) {
+        return res.status(401).json({
+            success: false,
+            message: "رمز الجلسة غير صحيح."
+        });
+    }
+
+    try {
+        const session = db.prepare(`
+            SELECT id, userId, expiresAt
+            FROM user_sessions
+            WHERE sessionToken = ?
+        `).get(token);
+
+        if (!session) {
+            return res.status(401).json({
+                success: false,
+                message: "جلسة الدخول غير موجودة."
+            });
+        }
+
+        if (Date.parse(session.expiresAt) <= Date.now()) {
+            db.prepare(
+                "DELETE FROM user_sessions WHERE id = ?"
+            ).run(session.id);
+
+            return res.status(401).json({
+                success: false,
+                message: "انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً."
+            });
+        }
+
+        const user = db.prepare(`
+            SELECT id, fullName, phone, accountType, status
+            FROM users
+            WHERE id = ?
+        `).get(session.userId);
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "الحساب غير موجود."
+            });
+        }
+
+        req.user = user;
+        req.sessionToken = token;
+
+        next();
+
+    } catch (error) {
+        console.error("Authentication error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ أثناء التحقق من جلسة الدخول."
+        });
+    }
+}
+
 // الصفحة الرئيسية
 app.get("/", (req, res) => {
     res.send("عافية AFIYA - الخادم يعمل بنجاح 🌿");
 });
 
-// اختبار قاعدة البيانات والخادم
+// اختبار الخادم وقاعدة البيانات
 app.get("/api/status", (req, res) => {
     res.json({
         success: true,
@@ -116,7 +212,6 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
             license
         } = body;
 
-        // التحقق من نوع الحساب
         const allowedAccounts = ["patient", "nurse", "doctor", "lab"];
 
         if (!allowedAccounts.includes(accountType)) {
@@ -126,7 +221,6 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
             });
         }
 
-        // التحقق من الاسم
         if (!fullName || fullName.trim().length < 3) {
             return res.status(400).json({
                 success: false,
@@ -134,7 +228,6 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
             });
         }
 
-        // التحقق من الهاتف
         if (!/^07\d{9}$/.test(phone || "")) {
             return res.status(400).json({
                 success: false,
@@ -142,16 +235,15 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
             });
         }
 
-        // التحقق من الحساب المهني
         const isProfessional = accountType !== "patient";
 
         if (isProfessional) {
-           if (
-    !address ||
-    (accountType !== "lab" && (!gender || !qualification)) ||
-    !services ||
-    !availability
-) {
+            if (
+                !address ||
+                (accountType !== "lab" && (!gender || !qualification)) ||
+                !services ||
+                !availability
+            ) {
                 return res.status(400).json({
                     success: false,
                     message: "يرجى إكمال جميع البيانات المهنية."
@@ -160,7 +252,12 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
 
             if (
                 (accountType === "nurse" || accountType === "doctor") &&
-                (!specialty || experience === "" || !Number.isInteger(Number(experience)) || Number(experience) < 0)
+                (
+                    !specialty ||
+                    experience === "" ||
+                    !Number.isInteger(Number(experience)) ||
+                    Number(experience) < 0
+                )
             ) {
                 return res.status(400).json({
                     success: false,
@@ -168,10 +265,7 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
                 });
             }
 
-            if (
-                accountType === "lab" &&
-                (!labName || !license)
-            ) {
+            if (accountType === "lab" && (!labName || !license)) {
                 return res.status(400).json({
                     success: false,
                     message: "يرجى إدخال اسم المختبر ورقم الترخيص."
@@ -197,7 +291,6 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
             }
         }
 
-        // التأكد من عدم تكرار رقم الهاتف
         const existingUser = db.prepare(
             "SELECT id FROM users WHERE phone = ?"
         ).get(phone);
@@ -209,15 +302,12 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
             });
         }
 
-        // تشفير كلمة المرور للحسابات المهنية
         const hashedPassword = isProfessional
             ? await bcrypt.hash(password, 12)
             : null;
 
-        // حالة الحساب
         const status = isProfessional ? "pending" : "active";
 
-        // حفظ الحساب والبيانات المرتبطة به
         db.exec("BEGIN TRANSACTION");
 
         try {
@@ -261,7 +351,7 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
                     userId,
                     specialty || null,
                     qualification || null,
-                    accountType === "lab" ? null : Number(experience),
+                    experience === "" ? null : Number(experience),
                     services,
                     availability,
                     labName || null,
@@ -304,20 +394,182 @@ app.post("/api/register", upload.array("documents", 5), async (req, res) => {
     } catch (error) {
         console.error("Registration error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "حدث خطأ أثناء التسجيل. يرجى المحاولة لاحقاً."
         });
     }
 });
 
-// معالجة أخطاء رفع الملفات
+// تسجيل الدخول وإنشاء جلسة
+app.post("/api/login", async (req, res) => {
+    try {
+        const { accountType, phone, password } = req.body;
+
+        const allowedAccounts = ["patient", "nurse", "doctor", "lab"];
+
+        if (!allowedAccounts.includes(accountType)) {
+            return res.status(400).json({
+                success: false,
+                message: "نوع الحساب غير صحيح."
+            });
+        }
+
+        if (!/^07\d{9}$/.test(phone || "")) {
+            return res.status(400).json({
+                success: false,
+                message: "رقم الهاتف غير صحيح."
+            });
+        }
+
+        const user = db.prepare(`
+            SELECT id, fullName, phone, accountType, password, status
+            FROM users
+            WHERE phone = ? AND accountType = ?
+        `).get(phone, accountType);
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "بيانات تسجيل الدخول غير صحيحة."
+            });
+        }
+
+        if (accountType === "patient") {
+            if (user.status !== "active") {
+                return res.status(403).json({
+                    success: false,
+                    message: "الحساب غير نشط."
+                });
+            }
+        } else {
+            if (!password || !user.password) {
+                return res.status(401).json({
+                    success: false,
+                    message: "رقم الهاتف أو كلمة المرور غير صحيحة."
+                });
+            }
+
+            const passwordMatch = await bcrypt.compare(
+                password,
+                user.password
+            );
+
+            if (!passwordMatch) {
+                return res.status(401).json({
+                    success: false,
+                    message: "رقم الهاتف أو كلمة المرور غير صحيحة."
+                });
+            }
+
+            if (user.status === "pending") {
+                return res.status(403).json({
+                    success: false,
+                    message: "حسابك قيد مراجعة الإدارة."
+                });
+            }
+
+            if (user.status !== "approved" && user.status !== "active") {
+                return res.status(403).json({
+                    success: false,
+                    message: "لم تتم الموافقة على حسابك."
+                });
+            }
+        }
+
+        // إنشاء جلسة جديدة بعد نجاح التحقق
+        const sessionToken = createSession(user.id);
+
+        return res.json({
+            success: true,
+            message: "تم تسجيل الدخول بنجاح.",
+            token: sessionToken,
+            user: {
+                id: user.id,
+                fullName: user.fullName,
+                phone: user.phone,
+                accountType: user.accountType,
+                status: user.status
+            }
+        });
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ أثناء تسجيل الدخول."
+        });
+    }
+});
+
+// جلب بيانات الحساب الحالي فقط
+app.get("/api/me", authenticateToken, (req, res) => {
+    try {
+        const user = req.user;
+
+        let professionalInfo = null;
+
+        if (user.accountType !== "patient") {
+            professionalInfo = db.prepare(`
+                SELECT
+                    specialty,
+                    qualification,
+                    experience,
+                    services,
+                    availability,
+                    labName
+                FROM professional_profiles
+                WHERE userId = ?
+            `).get(user.id) || null;
+        }
+
+        return res.json({
+            success: true,
+            user: user,
+            professionalInfo: professionalInfo
+        });
+
+    } catch (error) {
+        console.error("Profile error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "تعذر جلب بيانات الحساب."
+        });
+    }
+});
+
+// تسجيل الخروج وإنهاء الجلسة
+app.post("/api/logout", authenticateToken, (req, res) => {
+    try {
+        db.prepare(`
+            DELETE FROM user_sessions
+            WHERE sessionToken = ?
+        `).run(req.sessionToken);
+
+        return res.json({
+            success: true,
+            message: "تم تسجيل الخروج بنجاح."
+        });
+
+    } catch (error) {
+        console.error("Logout error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "تعذر تسجيل الخروج."
+        });
+    }
+});
+
+// معالجة أخطاء رفع الملفات والأخطاء الأخرى
 app.use((error, req, res, next) => {
     console.error(error.message);
 
     res.status(400).json({
         success: false,
-        message: error.message || "تعذر رفع الملفات."
+        message: error.message || "تعذر تنفيذ الطلب."
     });
 });
 
