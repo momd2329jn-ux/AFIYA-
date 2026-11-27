@@ -16,7 +16,7 @@ const pageHeading = document.getElementById("pageHeading");
 const pageDescription = document.getElementById("pageDescription");
 
 let selectedType = "";
-
+    
 const commonFields = `
     <div class="form-group full">
         <label>الاسم الكامل</label>
