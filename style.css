@@ -161,3 +161,6 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
     background-color: #587A65;
     color: #FFFEFA;
 }
+.main-nav .nav-link.active {
+    color: #ffffff !important;
+}
